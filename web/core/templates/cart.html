@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">TU SELECCIÓN OTAKU</span><h1>Tu carrito de compras</h1><p>Revisa tus productos antes de continuar con tu pedido.</p></div><a href="{{ url_for('catalog') }}">← Seguir comprando</a></div>
+{% if items %}
+<form method="post" action="{{ url_for('update_cart') }}" class="cart-layout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <section class="cart-list panel">
+    <h2>Productos seleccionados ({{ items|length }})</h2>
+    {% for item in items %}
+    <article class="cart-item">
+      <a href="{{ url_for('product_detail', product_id=item.product.id) }}"><img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% if 'camiseta-otaku.jpg' in item.product.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</a>
+      <div class="cart-item-info"><span class="tag">{{ item.product.category_name }}</span><h3>{{ item.product.name }}</h3><small>${{ "%.2f"|format(item.product.price) }} por unidad</small><button class="remove-link" type="submit" name="qty_{{ item.product.id }}" value="0">Eliminar</button></div>
+      <label class="cart-quantity">Cantidad<input type="number" min="0" max="{{ item.product.stock }}" name="qty_{{ item.product.id }}" value="{{ item.quantity }}"></label>
+      <strong class="cart-line-total">${{ "%.2f"|format(item.subtotal) }}</strong>
+    </article>
+    {% endfor %}
+    <button class="secondary">Actualizar carrito</button>
+  </section>
+  <aside class="cart-summary panel"><h2>Resumen de tu pedido</h2><div class="summary-line"><span>Subtotal</span><b>${{ "%.2f"|format(total) }}</b></div><div class="summary-line"><span>Envío</span><b>{% if total >= 50 %}Gratis{% else %}$5.00{% endif %}</b></div><div class="summary-line total-line"><span>Total estimado</span><b>${{ "%.2f"|format(total + (0 if total >= 50 else 5)) }}</b></div><a class="button wide" href="{{ url_for('checkout') }}">Continuar al checkout →</a><p class="secure-note">Compra segura · Envío gratis desde $50</p></aside>
+</form>
+{% else %}<div class="empty panel"><img src="{{ url_for('static', filename='img/peluche-pikachu.jpg') }}" alt=""><h2>Tu carrito está vacío</h2><p>Encuentra algo especial para tu colección.</p><a class="button" href="{{ url_for('catalog') }}">Explorar catálogo</a></div>{% endif %}
+{% endblock %}

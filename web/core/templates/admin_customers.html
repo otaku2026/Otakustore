@@ -1,0 +1,19 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<div class="admin-page-title"><span class="eyebrow">COMUNIDAD OTAKU</span><h1>Clientes</h1><p>Consulta sus datos y el historial de pedidos.</p></div>
+<form class="admin-search panel" method="get"><input name="q" value="{{ q }}" placeholder="Buscar por nombre o correo..." aria-label="Buscar clientes"><button>Buscar</button></form>
+<section class="panel admin-table">
+  <div class="admin-table-heading"><h2>Clientes registrados</h2><span>{{ customers|length }} resultados</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Contacto</th><th>Pedidos</th><th>Total comprado</th><th>Detalle</th></tr></thead><tbody>
+  {% for customer in customers %}
+  <tr>
+    <td><b>{{ customer.name }}</b><small>Cliente C-{{ "%03d"|format(customer.id) }}</small></td>
+    <td><a href="mailto:{{ customer.email }}">{{ customer.email }}</a><small>{{ customer.phone or 'Sin teléfono' }}</small></td>
+    <td><span class="status">{{ customer.order_count }} pedidos</span></td>
+    <td><b>${{ "%.2f"|format(customer.total_spent) }}</b></td>
+    <td><a class="button secondary tiny" href="{{ url_for('admin_customer_detail', customer_id=customer.id) }}">Ver ficha →</a></td>
+  </tr>
+  {% else %}<tr><td colspan="5">No hay clientes que coincidan con la búsqueda.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

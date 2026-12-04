@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">Emblema Otaku Store</title>
+  <circle cx="24" cy="24" r="23" fill="#6c3ce9"/>
+  <path d="M7 12c10-4 24-4 34 0l-2 5c-10-3-20-3-30 0z" fill="#f6c56f"/>
+  <path d="M10 18h28v5H10zM13 25h5v13h-5zM30 25h5v13h-5z" fill="#fff"/>
+  <path d="M8 39h32v3H8z" fill="#f6c56f"/>
+  <circle cx="24" cy="29" r="3" fill="#f6c56f"/>
+</svg>

@@ -1,0 +1,27 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('admin_customers') }}">Clientes</a> / Ficha del cliente</p>
+<div class="admin-page-title customer-detail-title"><div><span class="eyebrow">FICHA DEL CLIENTE</span><h1>{{ customer.name }}</h1><p>{{ customer.email }}</p></div><a class="button secondary" href="{{ url_for('admin_customers') }}">← Volver a clientes</a></div>
+<div class="customer-metrics">
+  <section class="metric"><small>Pedidos registrados</small><strong>{{ order_details|length }}</strong></section>
+  <section class="metric"><small>Total comprado</small><strong>${{ "%.2f"|format(total_spent) }}</strong><p>No incluye pedidos cancelados</p></section>
+  <section class="metric"><small>Teléfono</small><strong class="customer-phone">{{ customer.phone or 'No registrado' }}</strong></section>
+</div>
+<section class="panel customer-contact-panel"><h2>Datos de contacto y entrega</h2><div class="customer-contact-grid"><div><small>Correo electrónico</small><a href="mailto:{{ customer.email }}">{{ customer.email }}</a></div><div><small>Teléfono</small><b>{{ customer.phone or 'No registrado' }}</b></div><div><small>Dirección principal</small><b>{{ customer.address or 'No registrada' }}</b></div><div><small>País</small><b>{{ customer.country or 'No registrado' }}</b></div></div></section>
+<section class="customer-order-history"><div class="admin-table-heading"><h2>Historial de pedidos</h2><a href="{{ url_for('admin_orders') }}">Gestión de pedidos →</a></div>
+  {% for entry in order_details %}
+  {% set order = entry['order'] %}
+  <article class="panel customer-order-card">
+    <header><div><span class="eyebrow">ORDEN OS-{{ order.created_at[:4] }}-{{ "%06d"|format(order.id) }}</span><small>{{ order.created_at }}</small></div><span class="status">{{ order.status }}</span></header>
+    <div class="customer-order-items">
+      {% for item in entry['items'] %}
+      <div class="customer-order-item"><span class="customer-order-item-image"><img src="{{ item.image_url }}" alt="">{% if 'camiseta-otaku.jpg' in item.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</span><span>{{ item.quantity }} × {{ item.name }}</span><b>${{ "%.2f"|format(item.quantity * item.unit_price) }}</b></div>
+      {% else %}<p>No hay artículos asociados a esta orden.</p>{% endfor %}
+    </div>
+    <div class="customer-order-delivery"><span><small>Dirección de envío</small><b>{{ order.address or 'No registrada' }}{% if order.country %}, {{ order.country }}{% endif %}</b></span>{% if order.notes %}<span><small>Nota del pedido</small><b>{{ order.notes }}</b></span>{% endif %}</div>
+    <div class="summary-line"><span>Envío</span><b>{% if order.shipping == 0 %}Gratis{% else %}${{ "%.2f"|format(order.shipping) }}{% endif %}</b></div>
+    <div class="summary-line total-line"><span>Total</span><b>${{ "%.2f"|format(order.total) }}</b></div>
+  </article>
+  {% else %}<div class="panel empty"><h3>Este cliente todavía no tiene pedidos</h3><p>Cuando realice una compra, aparecerá aquí el historial y sus detalles.</p></div>{% endfor %}
+</section>
+{% endblock %}

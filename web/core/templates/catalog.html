@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="catalog-hero">
+  <div><span class="eyebrow">DESCUBRE TU PRÓXIMA PIEZA</span><h1>Explora nuestro catálogo</h1><p>Encuentra figuras, coleccionables y accesorios de tus series favoritas.</p></div>
+  <img src="{{ url_for('static', filename='img/banner-otaku.jpg') }}" alt="Colección otaku">
+</section>
+<form class="catalog-search" method="get">
+  <span aria-hidden="true">⌕</span>
+  <input name="q" value="{{ q }}" placeholder="Buscar figura, manga, peluche..." aria-label="Buscar productos">
+  {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+  <input type="hidden" name="min_price" value="{{ min_price }}">
+  <input type="hidden" name="max_price" value="{{ max_price }}">
+  <button>Buscar</button>
+</form>
+<section class="catalog-layout">
+  <aside class="filter-panel">
+    <div class="filter-heading"><h2>Filtros</h2><a href="{{ url_for('catalog') }}">Limpiar</a></div>
+    <form method="get" class="filters-form">
+      <label for="category-filter">Categoría</label>
+      <select id="category-filter" name="category">
+        <option value="">Todas las categorías</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if selected_category == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <label for="max-price">Precio máximo <strong>$<output id="price-output">{{ max_price }}</output></strong></label>
+      <input id="max-price" name="max_price" type="range" min="5" max="60" step="1" value="{{ max_price }}">
+      <div class="range-scale"><span>$5</span><span>$60</span></div>
+      <input type="hidden" name="min_price" value="{{ min_price }}">
+      <input type="hidden" name="q" value="{{ q }}">
+      <button class="wide">Aplicar filtros</button>
+    </form>
+    <div class="filter-categories"><h3>Categorías</h3>{% for c in categories %}<a class="{% if selected_category == c.id|string %}selected{% endif %}" href="{{ url_for('catalog', category=c.id, q=q, max_price=max_price) }}">{{ c.name }} <span>›</span></a>{% endfor %}</div>
+  </aside>
+  <div class="catalog-results">
+    <div class="section-title catalog-results-title"><div><span class="eyebrow">OTAKU STORE</span><h2>Todos los productos</h2><p>{{ products|length }} productos encontrados</p></div></div>
+    <div class="category-tabs">
+      <a class="{% if not selected_category %}active{% endif %}" href="{{ url_for('catalog', q=q, max_price=max_price) }}">Todos</a>
+      {% for c in categories %}<a class="{% if selected_category == c.id|string %}active{% endif %}" href="{{ url_for('catalog', category=c.id, q=q, max_price=max_price) }}">{{ c.name }}</a>{% endfor %}
+    </div>
+    <div class="grid product-grid">
+      {% for p in products %}
+      <article class="product-card">
+        <div class="product-image">
+          <a href="{{ url_for('product_detail', product_id=p.id) }}"><img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/anime-figuras.jpg') }}'">{% if 'camiseta-otaku.jpg' in p.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</a>
+          <form class="favorite-overlay" method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button title="Guardar favorito" aria-label="Guardar {{ p.name }} en favoritos">♡</button></form>
+        </div>
+        <div class="product-info"><span class="tag">{{ p.category_name or 'General' }}</span><h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3><div class="product-bottom"><strong>${{ "%.2f"|format(p.price) }}</strong><small>{% if p.stock %}{{ p.stock }} disponibles{% else %}Agotado{% endif %}</small></div><form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="quantity" value="1"><button class="wide" {% if p.stock <= 0 %}disabled{% endif %}>Añadir al carrito</button></form></div>
+      </article>
+      {% else %}<div class="empty panel"><h2>No encontramos productos</h2><p>Prueba cambiando los filtros.</p><a class="button" href="{{ url_for('catalog') }}">Limpiar filtros</a></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

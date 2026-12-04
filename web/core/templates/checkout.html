@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CASI TUYO</span><h1>Completa tu pedido</h1><p>Unos pocos datos y tu colección estará un paso más cerca.</p></div></div>
+<ol class="checkout-progress">
+  <li class="{% if step >= 1 %}active{% endif %}"><span>1</span><div><b>Datos del cliente</b><small>Información de envío</small></div></li>
+  <li class="{% if step >= 2 %}active{% endif %}"><span>2</span><div><b>Revisión</b><small>Confirma tu pedido</small></div></li>
+  <li><span>3</span><div><b>Confirmación</b><small>Pedido realizado</small></div></li>
+</ol>
+<div class="checkout-layout">
+  <section class="panel checkout-form-panel">
+    {% if step == 1 %}
+    <h2>Datos del cliente</h2><p>Los campos con * son obligatorios.</p>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="review">
+      <label>Nombre completo *<input name="name" value="{{ form_data.get('name', '') }}" autocomplete="name" required></label>
+      <label>Correo electrónico *<input type="email" name="email" value="{{ form_data.get('email', '') }}" autocomplete="email" required></label>
+      <label>Teléfono<input name="phone" value="{{ form_data.get('phone', '') }}" autocomplete="tel"></label>
+      <label>País *<input name="country" value="{{ form_data.get('country', '') }}" autocomplete="country-name" required></label>
+      <label>Dirección *<input name="address" value="{{ form_data.get('address', '') }}" autocomplete="street-address" required></label>
+      <label>Notas del pedido<textarea name="notes" placeholder="Indicaciones para la entrega (opcional)">{{ form_data.get('notes', '') }}</textarea></label>
+      <button class="wide">Revisar pedido →</button>
+    </form>
+    {% else %}
+    <h2>Revisa tus datos</h2><p>Comprueba la información de entrega y los productos.</p>
+    <div class="review-details"><p><b>{{ form_data.name }}</b><br>{{ form_data.email }}{% if form_data.phone %}<br>{{ form_data.phone }}{% endif %}</p><p>{{ form_data.address }}<br>{{ form_data.country }}</p>{% if form_data.notes %}<p><b>Notas:</b> {{ form_data.notes }}</p>{% endif %}</div>
+    <form method="post" class="checkout-review-actions"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary" name="action" value="back">← Editar datos</button><button name="action" value="confirm">Confirmar pedido →</button></form>
+    {% endif %}
+  </section>
+  <aside class="panel checkout-summary"><h2>Resumen de tu pedido</h2>
+    {% for item in items %}<div class="checkout-item"><span class="checkout-item-image"><img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">{% if 'camiseta-otaku.jpg' in item.product.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</span><div><b>{{ item.product.name }}</b><small>{{ item.quantity }} × ${{ "%.2f"|format(item.product.price) }}</small></div><strong>${{ "%.2f"|format(item.subtotal) }}</strong></div>{% endfor %}
+    <div class="summary-line"><span>Subtotal</span><b>${{ "%.2f"|format(total) }}</b></div>
+    <div class="summary-line"><span>Envío</span><b>{% if shipping == 0 %}Gratis{% else %}${{ "%.2f"|format(shipping) }}{% endif %}</b></div>
+    <div class="summary-line total-line"><span>Total</span><b>${{ "%.2f"|format(total + shipping) }}</b></div>
+    <p class="secure-note">Checkout de demostración; no se procesa ningún pago real.</p>
+  </aside>
+</div>
+{% endblock %}

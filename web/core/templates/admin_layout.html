@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "Administración" }} · OtakuStore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="{{ url_for('admin_dashboard') }}"><img class="admin-brand-mark" src="{{ url_for('static', filename='img/otaku-mark.svg') }}" alt=""><div><b>OTAKU STORE</b><small>Administración</small></div></a>
+    <nav>
+      <a class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+      <a class="{% if request.endpoint == 'admin_products' %}active{% endif %}" href="{{ url_for('admin_products') }}">Productos</a>
+      <a class="{% if request.endpoint == 'admin_orders' %}active{% endif %}" href="{{ url_for('admin_orders') }}">Pedidos</a>
+      <a class="{% if request.endpoint == 'admin_customers' %}active{% endif %}" href="{{ url_for('admin_customers') }}">Clientes</a>
+      <a class="{% if request.endpoint == 'admin_statistics' %}active{% endif %}" href="{{ url_for('admin_statistics') }}">Estadísticas</a>
+      <a class="{% if request.endpoint == 'admin_settings' %}active{% endif %}" href="{{ url_for('admin_settings') }}">Configuración</a>
+    </nav>
+    <a class="admin-store" href="{{ url_for('index') }}">Ver tienda</a>
+    <form class="admin-logout-form" method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-logout" type="submit">Cerrar sesión</button></form>
+  </aside>
+  <main class="admin-main">
+    <div class="messages">{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

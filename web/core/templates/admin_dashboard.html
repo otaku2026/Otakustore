@@ -1,0 +1,11 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<div class="admin-page-title"><p class="eyebrow">CENTRO DE CONTROL</p><h1>Dashboard</h1></div>
+<div class="metrics">
+  <section class="metric"><small>Ventas totales</small><strong>${{ "%.2f"|format(sales) }}</strong><p>Pedidos registrados</p></section>
+  <section class="metric"><small>Pedidos</small><strong>{{ order_count }}</strong><p>Órdenes totales</p></section>
+  <section class="metric"><small>Productos</small><strong>{{ product_count }}</strong><p>En el inventario</p></section>
+  <section class="metric"><small>Clientes</small><strong>{{ customer_count }}</strong><p>Cuentas registradas</p></section>
+</div>
+<section class="panel admin-table"><h2>Pedidos recientes</h2><div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead><tbody>{% for o in recent_orders %}<tr><td>#OT-{{ "%04d"|format(o.id) }}</td><td>{{ o.customer_name }}</td><td>${{ "%.2f"|format(o.total) }}</td><td><span class="status">{{ o.status }}</span></td></tr>{% else %}<tr><td colspan="4">No hay pedidos registrados.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

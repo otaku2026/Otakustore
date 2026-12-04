@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('account') }}">Mi cuenta</a> / Pedido / Seguimiento</p>
+<section class="tracking-wrap panel">
+  <span class="eyebrow">ACTUALIZACIONES DEL PEDIDO</span><h1>Seguimiento de pedido</h1>
+  <div class="tracking-order-head"><div><small>Número de orden</small><h2>{{ order_ref }}</h2><small>Fecha: {{ order.created_at }}</small></div><span class="status status-{{ order.status|lower|replace(' ', '-') }}">{{ order.status }}</span></div>
+  {% if order.status == 'Cancelado' %}<div class="flash error">Este pedido fue cancelado.</div>{% endif %}
+  <div class="timeline">
+    {% for status in statuses %}
+    <div class="timeline-step {% if loop.index0 <= current_status %}done{% endif %}">
+      <span>{% if loop.index0 <= current_status %}✓{% else %}{{ loop.index }}{% endif %}</span>
+      <div><b>{{ status }}</b>{% if loop.index0 == current_status and order.status != 'Cancelado' %}<p>Estado actual</p>{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <h2 class="tracking-items-title">Artículos del pedido</h2>
+  {% for item in items %}<div class="tracking-item"><span class="tracking-item-image"><img src="{{ item.image_url }}" alt="{{ item.name }}">{% if 'camiseta-otaku.jpg' in item.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</span><span>{{ item.quantity }} × {{ item.name }}</span><b>${{ "%.2f"|format(item.unit_price * item.quantity) }}</b></div>{% endfor %}
+</section>
+{% endblock %}

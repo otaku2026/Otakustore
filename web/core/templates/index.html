@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="hero-kicker">ANIME · MANGA · COLECCIONISMO</span>
+    <h1>Encuentra tu próximo<br><span>tesoro otaku.</span></h1>
+    <p>Figuras, manga y accesorios de tus series favoritas para llevar tu pasión a otro nivel.</p>
+    <a class="button button-light" href="{{ url_for('catalog') }}">Explorar catálogo <span>→</span></a>
+  </div>
+  <div class="hero-visual"><img src="{{ url_for('static', filename='img/banner-otaku.jpg') }}" alt="Colección de ilustraciones de anime"></div>
+</section>
+
+<section class="home-search">
+  <form method="get" action="{{ url_for('catalog') }}">
+    <span aria-hidden="true">⌕</span>
+    <input name="q" placeholder="Buscar figuras, manga, peluches..." aria-label="Buscar productos">
+    <select name="category" aria-label="Filtrar por categoría">
+      <option value="">Todas las categorías</option>
+      {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+    <button>Buscar</button>
+  </form>
+</section>
+
+<section id="categories" class="home-categories">
+  <div class="section-title"><div><span class="eyebrow">ENCUENTRA TU FAVORITO</span><h2>Compra por categoría</h2></div><a href="{{ url_for('catalog') }}">Ver catálogo completo <span>→</span></a></div>
+  <div class="category-pills">
+    {% for c in categories %}<a href="{{ url_for('catalog', category=c.id) }}">{{ c.name }} <span>↗</span></a>{% endfor %}
+  </div>
+</section>
+
+<section id="catalogo" class="featured-section">
+  <div class="section-title"><div><span class="eyebrow">SELECCIÓN OTAKU</span><h2>Productos destacados</h2></div><a href="{{ url_for('catalog') }}">Ver todos los productos <span>→</span></a></div>
+  <div class="category-tabs">
+    <a class="active" href="{{ url_for('catalog') }}">Todos</a>
+    {% for c in categories %}<a href="{{ url_for('catalog', category=c.id) }}">{{ c.name }}</a>{% endfor %}
+  </div>
+  <div class="grid product-grid">
+    {% for p in products %}
+    <article class="product-card">
+      <div class="product-image">
+        <a href="{{ url_for('product_detail', product_id=p.id) }}">
+        <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/anime-figuras.jpg') }}'">
+        {% if 'camiseta-otaku.jpg' in p.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}
+        </a>
+        {% if loop.index == 1 %}<span class="image-badge">Más vendido</span>{% endif %}
+        <form class="favorite-overlay" method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button title="Guardar en favoritos" aria-label="Guardar {{ p.name }} en favoritos">♡</button></form>
+      </div>
+      <div class="product-info">
+        <span class="tag">{{ p.category_name or 'General' }}</span>
+        <h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3>
+        <div class="product-bottom"><strong>${{ "%.2f"|format(p.price) }}</strong><small>{% if p.stock > 0 %}{{ p.stock }} disponibles{% else %}Agotado{% endif %}</small></div>
+        <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="quantity" value="1"><button class="wide" {% if p.stock <= 0 %}disabled{% endif %}>Añadir al carrito</button></form>
+      </div>
+    </article>
+    {% else %}<div class="empty panel">Todavía no hay productos publicados.</div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

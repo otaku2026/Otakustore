@@ -1,0 +1,20 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<div class="admin-page-title"><span class="eyebrow">CATÁLOGO</span><h1>Administración de productos</h1><p>Controla el catálogo, precios e inventario.</p></div>
+<form class="admin-search panel" method="get"><input name="q" value="{{ q }}" placeholder="Buscar producto..."><button>Buscar</button></form>
+<div class="admin-products-grid">
+  <section class="panel"><h2>{% if editing %}Editar producto{% else %}Agregar producto{% endif %}</h2><form class="form" method="post" action="{{ url_for('save_product') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="product_id" value="{{ editing.id if editing else '' }}">
+    <label>Nombre *<input name="name" value="{{ editing.name if editing else '' }}" required></label>
+    <label>Descripción<textarea name="description">{{ editing.description if editing else '' }}</textarea></label>
+    <label>Categoría<select name="category_id" required>{% for c in categories %}<option value="{{ c.id }}" {% if editing and editing.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+    <div class="form-row"><label>Precio ($)<input type="number" step="0.01" min="0" name="price" value="{{ editing.price if editing else '' }}" required></label><label>Precio anterior ($)<input type="number" step="0.01" min="0" name="compare_price" value="{{ editing.compare_price if editing else '' }}"></label></div>
+    <label>Existencias<input type="number" min="0" name="stock" value="{{ editing.stock if editing else '' }}" required></label>
+    <label>Imagen local<select name="image_url" required><option value="">Selecciona una imagen</option>{% for image in images %}<option value="/static/img/{{ image }}" {% if editing and editing.image_url == '/static/img/' ~ image %}selected{% endif %}>{{ image }}</option>{% endfor %}</select></label>
+    <button>{% if editing %}Guardar cambios{% else %}Guardar producto{% endif %}</button>{% if editing %}<a class="button secondary" href="{{ url_for('admin_products') }}">Cancelar edición</a>{% endif %}
+  </form></section>
+  <section class="panel"><div class="admin-table-heading"><h2>Inventario</h2><span>{{ products|length }} productos</span></div><div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+  {% for p in products %}<tr><td><div class="admin-product-cell"><span class="admin-product-image"><img src="{{ p.image_url }}" alt="">{% if 'camiseta-otaku.jpg' in p.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</span><span><b>{{ p.name }}</b><small>{{ p.category_name }}</small></span></div></td><td>${{ "%.2f"|format(p.price) }}</td><td>{{ p.stock }}</td><td><span class="status">{{ 'Activo' if p.active else 'Oculto' }}</span></td><td><div class="admin-product-actions"><a class="button secondary tiny" href="{{ url_for('admin_products', edit=p.id, q=q) }}">Editar</a><form method="post" action="{{ url_for('toggle_product', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="tiny secondary">{{ 'Ocultar' if p.active else 'Activar' }}</button></form></div></td></tr>{% else %}<tr><td colspan="5">No hay productos.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</div>
+{% endblock %}

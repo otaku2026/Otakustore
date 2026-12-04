@@ -1,0 +1,8 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<div class="admin-page-title"><p class="eyebrow">REPORTES</p><h1>Estadísticas</h1></div>
+<div class="two-col">
+  <section class="panel"><h2>Ventas por categoría</h2>{% for row in category_sales %}<div class="summary-line"><span>{{ row.name }}<small>{{ row.units }} unidades</small></span><strong>${{ "%.2f"|format(row.revenue) }}</strong></div>{% endfor %}</section>
+  <section class="panel"><h2>Productos más vendidos</h2>{% for row in top_products %}<div class="summary-line"><span>{{ row.name }}</span><strong>{{ row.units }} vendidos</strong></div>{% else %}<p>Aún no hay ventas.</p>{% endfor %}</section>
+</div>
+{% endblock %}

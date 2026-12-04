@@ -1,0 +1,5 @@
+{% extends "admin_layout.html" %}
+{% block content %}
+<div class="admin-page-title"><h1>Configuración de la tienda</h1></div>
+<section class="panel settings-panel"><h2>Información de la tienda</h2><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Nombre de la tienda<input name="store_name" value="{{ settings.store_name }}"></label><label>Redes sociales<input name="social_handle" value="{{ settings.social_handle }}"></label><button>Guardar configuración</button></form></section>
+{% endblock %}

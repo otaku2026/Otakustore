@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block content %}
+{% if customer %}
+<div class="page-heading account-heading"><div><span class="eyebrow">ESPACIO PERSONAL</span><h1>Mi cuenta</h1><p>Gestiona tus datos y sigue tus pedidos.</p></div></div>
+<div class="account-layout">
+  <aside class="account-sidebar panel">
+    <img class="account-avatar" src="{{ url_for('static', filename='img/cliente.jpg') }}" alt="Perfil de Cliente Otaku">
+    <h2>{{ customer.name }}</h2><p>{{ customer.email }}</p>
+    <nav class="account-nav"><a class="active" href="#profile">Información personal</a><a href="#orders">Mis pedidos</a><a href="#favorites">Mis favoritos</a><a href="#addresses">Direcciones</a><a href="#password">Cambiar contraseña</a></nav>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary wide" name="action" value="logout">Cerrar sesión</button></form>
+  </aside>
+  <div class="account-content">
+    <section id="profile" class="panel account-section"><span class="eyebrow">TU PERFIL</span><h2>Información personal</h2><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="update">
+      <label>Nombre completo<input name="name" value="{{ customer.name }}" required></label><label>Correo electrónico<input type="email" name="email" value="{{ customer.email }}" required></label>
+      <div class="form-row"><label>Teléfono<input name="phone" value="{{ customer.phone }}"></label><label>País<input name="country" value="{{ customer.country }}"></label></div>
+      <label>Dirección principal<input name="address" value="{{ customer.address }}"></label><button>Guardar cambios</button></form></section>
+    <section id="orders" class="panel account-section"><span class="eyebrow">TU HISTORIAL</span><h2>Mis pedidos</h2>
+      {% for o in orders %}<div class="account-order"><div><b>OS-{{ o.created_at[:4] }}-{{ "%06d"|format(o.id) }}</b><small>{{ o.created_at }}</small></div><div><b>${{ "%.2f"|format(o.total) }}</b><small>{{ o.status }}</small></div><a class="button secondary tiny" href="{{ url_for('track_order', order_id=o.id) }}">Ver seguimiento</a></div>{% else %}<p>Aún no tienes pedidos. <a href="{{ url_for('catalog') }}">Explora el catálogo.</a></p>{% endfor %}
+    </section>
+    <section id="favorites" class="panel account-section"><span class="eyebrow">TU LISTA DE DESEOS</span><h2>Mis favoritos</h2>
+      {% if favorite_products %}<div class="favorite-list">{% for p in favorite_products %}<a href="{{ url_for('product_detail', product_id=p.id) }}"><img src="{{ p.image_url }}" alt="{{ p.name }}"><span>{{ p.name }}</span><b>${{ "%.2f"|format(p.price) }}</b></a>{% endfor %}</div>{% else %}<p>Aún no has guardado favoritos. <a href="{{ url_for('catalog') }}">Encuentra tu próximo favorito.</a></p>{% endif %}
+    </section>
+    <section id="addresses" class="panel account-section"><span class="eyebrow">ENTREGAS</span><h2>Direcciones</h2>
+      {% for address in addresses %}<div class="address-row"><span><b>{{ address.label }}</b><small>{{ address.address }}, {{ address.country }}</small></span><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete_address"><input type="hidden" name="address_id" value="{{ address.id }}"><button class="secondary tiny">Eliminar</button></form></div>{% else %}<p>No has guardado direcciones adicionales.</p>{% endfor %}
+      <form method="post" class="form address-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="address"><h3>Añadir dirección</h3><div class="form-row"><label>Etiqueta<input name="label" placeholder="Casa, trabajo..."></label><label>País<input name="country" required></label></div><label>Dirección<input name="address" required></label><button class="secondary">Guardar dirección</button></form>
+    </section>
+    <section id="password" class="panel account-section"><span class="eyebrow">SEGURIDAD</span><h2>Cambiar contraseña</h2><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+      {% if customer.password_hash %}<label>Contraseña actual<input type="password" name="current_password" autocomplete="current-password" required></label>{% endif %}
+      <div class="form-row"><label>Nueva contraseña<input type="password" name="new_password" minlength="8" autocomplete="new-password" required></label><label>Confirmar contraseña<input type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></label></div><button>Actualizar contraseña</button></form></section>
+  </div>
+</div>
+{% else %}
+<div class="customer-login panel"><div class="customer-login-art"><span class="customer-login-brand"><img src="{{ url_for('static', filename='img/otaku-mark.svg') }}" alt=""> OTAKU STORE</span><h1>Tu universo.<br>Tu colección.</h1><p>Accede a tu cuenta para seguir tus pedidos y guardar tus favoritos.</p></div><div class="customer-login-form"><span class="eyebrow">CLIENTE OTAKU</span><h2>Bienvenido</h2><p>Inicia sesión o crea una cuenta nueva.</p><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="login"><label>Nombre completo<input name="name" placeholder="Obligatorio al crear una cuenta"></label><label>Correo electrónico<input type="email" name="email" autocomplete="email" required></label><label>Teléfono<input name="phone" autocomplete="tel"></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" minlength="8" required></label><button class="wide">Iniciar sesión</button></form><small>La contraseña debe tener al menos 8 caracteres.</small></div></div>
+{% endif %}
+{% endblock %}

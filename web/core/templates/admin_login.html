@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · Administración OtakuStore</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-login-page">
+  <div class="messages">{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}</div>
+  <section class="admin-login">
+    <div class="admin-login-art"><a class="admin-login-brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='img/otaku-mark.svg') }}" alt=""> OTAKU STORE</a><div><span class="eyebrow">PANEL DE ADMINISTRACIÓN</span><h1>Gestiona tu<br>universo.</h1><p>Tu tienda, tu inventario, todo bajo control.</p></div><small>OTAKU STORE · CONTROL CENTER</small></div>
+    <div class="admin-login-form"><span class="eyebrow">BIENVENIDO</span><h2>Iniciar sesión</h2><p>Ingresa tus credenciales de administrador.</p><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Correo electrónico<input type="email" name="email" autocomplete="username" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label><button class="wide">Iniciar sesión →</button></form><a class="back-store" href="{{ url_for('index') }}">← Volver a la tienda</a></div>
+  </section>
+</body>
+</html>

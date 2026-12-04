@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Inicio</a> / <a href="{{ url_for('catalog', category=product.category_id) }}">{{ product.category_name }}</a> / {{ product.name }}</p>
+<section class="product-detail">
+  <div class="product-gallery">
+    <div class="gallery-main"><img id="gallery-main-image" src="{{ gallery_images[0] }}" alt="{{ product.name }}">{% if 'camiseta-otaku.jpg' in gallery_images[0] %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</div>
+    {% if gallery_images|length > 1 %}<div class="gallery-thumbs">{% for image in gallery_images %}<button type="button" class="{% if loop.first %}selected{% endif %}" data-gallery-image="{{ image }}" aria-label="Ver imagen {{ loop.index }}"><img src="{{ image }}" alt=""></button>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="detail-info">
+    {% set reference_price = product.compare_price if product.compare_price > product.price else product.price * 1.2 %}
+    <span class="best-seller">MÁS VENDIDO</span>
+    <span class="tag detail-category">{{ product.category_name }}</span>
+    <h1>{{ product.name }}</h1>
+    <div class="detail-prices"><strong>${{ "%.2f"|format(product.price) }}</strong>{% if reference_price > product.price %}<del>${{ "%.2f"|format(reference_price) }}</del>{% if reference_price > 0 %}<span>Ahorras {{ "%.0f"|format((1 - product.price / reference_price) * 100) }}%</span>{% endif %}{% endif %}</div>
+    <p class="detail-description">{{ product.description }}</p>
+    <p class="availability"><i></i> {% if product.stock > 0 %}Disponible — {{ product.stock }} en stock{% else %}Agotado{% endif %}</p>
+    <form class="detail-cart-form" method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Cantidad</label>
+      <div class="quantity-controls">
+        <button type="button" data-quantity-step="-1" aria-label="Quitar una unidad">−</button>
+        <input type="number" name="quantity" min="1" max="{{ product.stock }}" value="1" aria-label="Cantidad">
+        <button type="button" data-quantity-step="1" aria-label="Añadir una unidad">+</button>
+      </div>
+      <button class="wide add-cart-button" {% if product.stock <= 0 %}disabled{% endif %}>Añadir al carrito <span>→</span></button>
+    </form>
+    <form method="post" action="{{ url_for('toggle_favorite', product_id=product.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="favorite-button">♡ Guardar en favoritos</button></form>
+    <div class="detail-perks"><span>✓ Producto coleccionable</span><span>✓ Envío gratis desde $50</span><span>✓ Compra protegida</span></div>
+  </div>
+</section>
+{% if related %}
+<section class="related"><div class="section-title"><div><span class="eyebrow">MÁS PARA TU COLECCIÓN</span><h2>También te puede interesar</h2></div></div><div class="grid product-grid">
+  {% for p in related %}<article class="product-card"><a class="product-image" href="{{ url_for('product_detail', product_id=p.id) }}"><img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">{% if 'camiseta-otaku.jpg' in p.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</a><div class="product-info"><h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3><div class="product-bottom"><strong>${{ "%.2f"|format(p.price) }}</strong></div></div></article>{% endfor %}
+</div></section>{% endif %}
+{% endblock %}

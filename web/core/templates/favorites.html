@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">TU COLECCIÓN</span><h1>Mis favoritos</h1><p>Guarda tus artículos favoritos para encontrarlos más rápido.</p></div><a href="{{ url_for('catalog') }}">← Explorar catálogo</a></div>
+{% if products %}
+<div class="grid product-grid">{% for p in products %}<article class="product-card">
+  <a class="product-image" href="{{ url_for('product_detail', product_id=p.id) }}"><img src="{{ p.image_url }}" alt="{{ p.name }}">{% if 'camiseta-otaku.jpg' in p.image_url %}<img class="product-print" src="{{ url_for('static', filename='img/anime-shirt-print.svg') }}" alt="" aria-hidden="true">{% endif %}</a>
+  <div class="product-info"><span class="tag">{{ p.category_name or 'General' }}</span><h3><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a></h3><div class="product-bottom"><strong>${{ "%.2f"|format(p.price) }}</strong></div><form method="post" action="{{ url_for('toggle_favorite', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="secondary wide">♡ Quitar de favoritos</button></form></div>
+</article>{% endfor %}</div>
+{% else %}<div class="empty panel"><h2>Aún no tienes favoritos</h2><p>Guarda productos para encontrarlos fácilmente.</p><a class="button" href="{{ url_for('catalog') }}">Explorar catálogo</a></div>{% endif %}
+{% endblock %}

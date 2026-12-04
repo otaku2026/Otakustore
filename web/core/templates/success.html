@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block content %}
+<ol class="checkout-progress success-progress">
+  <li class="active"><span>1</span><div><b>Datos del cliente</b><small>Información de envío</small></div></li>
+  <li class="active"><span>2</span><div><b>Revisión</b><small>Pedido confirmado</small></div></li>
+  <li class="active"><span>3</span><div><b>Confirmación</b><small>Pedido realizado</small></div></li>
+</ol>
+<section class="order-success panel">
+  <span class="success-icon">✓</span><span class="eyebrow">PEDIDO CONFIRMADO</span>
+  <h1>¡Gracias por tu pedido!</h1><p>Recibimos tu pedido y estamos preparando el siguiente paso.</p>
+  <div class="order-reference"><div><small>Número de orden</small><strong id="order-reference">{{ order_ref }}</strong></div><button type="button" class="secondary" data-copy-order>Copiar</button></div>
+  <div class="success-totals"><div class="summary-line"><span>Subtotal</span><b>${{ "%.2f"|format(subtotal) }}</b></div><div class="summary-line"><span>Envío</span><b>{% if shipping == 0 %}Gratis{% else %}${{ "%.2f"|format(shipping) }}{% endif %}</b></div><div class="summary-line total-line"><span>Total</span><b>${{ "%.2f"|format(total) }}</b></div></div>
+  <div class="success-actions"><a class="button secondary" href="{{ url_for('index') }}">Volver a la tienda</a><a class="button" href="{{ url_for('track_order', order_id=order_id) }}">Ver estado del pedido</a></div>
+</section>
+{% endblock %}

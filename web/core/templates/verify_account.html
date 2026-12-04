@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="panel customer-login-form verify-account">
+  <span class="eyebrow">VERIFICACIÓN DE CORREO</span>
+  <h1>Confirma tu cuenta</h1>
+  <p>Confirma que tienes acceso a <strong>{{ email }}</strong> para activar tu cuenta.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="wide">Verificar correo</button>
+  </form>
+</section>
+{% endblock %}
